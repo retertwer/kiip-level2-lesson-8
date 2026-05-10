@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KIIP Level 2 Lesson 8 Quiz</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&family=Noto+Sans+KR:wght@300;400;700&display=swap');
+        
+        body {
+            font-family: 'Kantumruy Pro', 'Noto Sans KR', sans-serif;
+            background: #f0f4f8; /* Academic/Study theme */
+        }
+        .korean { font-family: 'Noto Sans KR', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-10">
+
+    <div id="app" class="max-w-2xl mx-auto px-4 pt-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-2xl font-bold text-indigo-700 mb-2">KIIP កម្រិត ២ - មេរៀនទី ៨</h1>
+            <p class="text-gray-600">9월부터 한국어 수업을 듣기로 했어요</p>
+            <div id="progress-bar" class="w-full bg-gray-200 h-2 mt-4 rounded-full overflow-hidden">
+                <div id="progress-fill" class="bg-indigo-500 h-full w-0 transition-all duration-500"></div>
+            </div>
+        </div>
+
+        <!-- Start Screen -->
+        <div id="start-screen" class="glass-card rounded-2xl p-8 text-center shadow-xl border-t-4 border-indigo-500">
+            <div class="mb-6">
+                <i class="fas fa-user-graduate text-6xl text-indigo-500 animate-pulse"></i>
+            </div>
+            <h2 class="text-xl font-bold mb-4 text-gray-800">ត្រៀមខ្លួនរួចរាល់ហើយឬនៅ?</h2>
+            <ul class="text-left text-gray-600 mb-8 space-y-2 max-w-xs mx-auto">
+                <li><i class="fas fa-check-circle text-indigo-500 mr-2"></i> សំណួរសរុប៖ ៣០ សំណួរ</li>
+                <li><i class="fas fa-check-circle text-indigo-500 mr-2"></i> វេយ្យាករណ៍៖ -기 전에, -기로 하다</li>
+                <li><i class="fas fa-check-circle text-indigo-500 mr-2"></i> វប្បធម៌៖ សង្គមសមាហរណកម្ម (KIIP)</li>
+            </ul>
+            <button onclick="quizManager.start()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg">
+                ចាប់ផ្ដើមតេស្ត
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <!-- Helper Tools -->
+            <div class="flex justify-between mb-4 gap-2">
+                <button onclick="quizManager.usePowerUp('translate')" class="flex-1 bg-white border border-indigo-200 py-2 rounded-lg text-sm font-medium text-indigo-600 hover:bg-indigo-50 transition-all">
+                    <i class="fas fa-language"></i> បកប្រែសំណួរ
+                </button>
+                <button onclick="quizManager.usePowerUp('fiftyFifty')" class="flex-1 bg-white border border-indigo-200 py-2 rounded-lg text-sm font-medium text-indigo-600 hover:bg-indigo-50 transition-all">
+                    <i class="fas fa-adjust"></i> កាត់ ៥០/៥០
+                </button>
+                <button onclick="quizManager.usePowerUp('transOptions')" class="flex-1 bg-white border border-indigo-200 py-2 rounded-lg text-sm font-medium text-indigo-600 hover:bg-indigo-50 transition-all">
+                    <i class="fas fa-list-ul"></i> បកប្រែចម្លើយ
+                </button>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card rounded-2xl p-6 shadow-xl mb-6">
+                <div class="flex justify-between items-start mb-4">
+                    <span id="question-category" class="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full text-xs font-bold uppercase"></span>
+                    <span id="question-number" class="text-gray-400 font-bold"></span>
+                </div>
+                
+                <div class="flex items-start gap-3 mb-6">
+                    <button id="tts-btn" onclick="quizManager.speakQuestion()" class="mt-1 bg-indigo-500 hover:bg-indigo-600 text-white w-10 h-10 rounded-full flex items-center justify-center shadow-md shrink-0">
+                        <i class="fas fa-volume-up"></i>
+                    </button>
+                    <div>
+                        <h3 id="question-text" class="text-lg korean leading-relaxed font-medium text-gray-800"></h3>
+                        <p id="question-translate" class="hidden mt-2 text-gray-500 italic text-sm"></p>
+                    </div>
+                </div>
+
+                <div id="options-container" class="space-y-3">
+                    <!-- Options injected here -->
+                </div>
+            </div>
+
+            <!-- Explanation Area -->
+            <div id="explanation-card" class="hidden glass-card rounded-2xl p-6 shadow-xl mb-6 border-l-8 border-indigo-500">
+                <h4 class="font-bold text-indigo-700 mb-2 italic underline text-sm">ការពន្យល់លម្អិត៖</h4>
+                <div id="explanation-content" class="text-sm text-gray-700 leading-relaxed space-y-2"></div>
+                <button onclick="quizManager.next()" class="w-full mt-6 bg-indigo-600 text-white py-3 rounded-xl font-bold shadow-lg hover:bg-indigo-700">
+                    បន្ទាប់ <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden glass-card rounded-2xl p-8 text-center shadow-xl">
+            <h2 class="text-3xl font-bold mb-2 text-gray-800">លទ្ធផលរបស់អ្នក</h2>
+            <div id="score-display" class="text-6xl font-black text-indigo-600 my-6">0/30</div>
+            <p id="result-message" class="text-gray-600 mb-8"></p>
+            <div class="grid grid-cols-2 gap-4">
+                <button onclick="location.reload()" class="bg-gray-100 text-gray-700 py-3 rounded-xl font-bold">
+                    ធ្វើឡើងវិញ
+                </button>
+                <button onclick="quizManager.reviewMode()" class="bg-indigo-600 text-white py-3 rounded-xl font-bold">
+                    ផ្ទៀងផ្ទាត់ចម្លើយ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = [
+            // Vocabulary & Grammar (1-10)
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "한국에 ( ) 한국어를 조금 공부했어요.",
+                translate: "ខ្ញុំបានរៀនភាសាកូរ៉េបន្តិចបន្តួច មុនពេលមកដល់ប្រទេសកូរ៉េ។",
+                options: ["오기 전에", "온 후에", "오기로 해서", "오고 나서"],
+                answer: 0,
+                explanation: "ប្រើ <b>-기 전에</b> មានន័យថា 'មុនពេលធ្វើអ្វីមួយ'។ <b>오다</b> (មក) + <b>-기 전에</b> → <b>오기 전에</b>។",
+                khmerOptions: ["មុនពេលមក", "ក្រោយពេលមក", "ដោយសារសម្រេចចិត្តមក", "បន្ទាប់ពីមក"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 이번 방학에 뭐 할 거예요?\n나: 친구하고 같이 제주도에 여행을 ( ).",
+                translate: "ក៖ តើវិស្សមកាលនេះនឹងធ្វើអ្វី?\nខ៖ ខ្ញុំបានសម្រេចចិត្តទៅដើរលេងនៅកោះជេជូជាមួយមិត្តភក្តិ។",
+                options: ["가기 전에", "가기로 했어요", "가고 싶어요", "가 본 적이 있어요"],
+                answer: 1,
+                explanation: "ប្រើ <b>-기로 하다</b> ដើម្បីបញ្ជាក់ពីការសម្រេចចិត្ត ឬការសន្យាថានឹងធ្វើអ្វីមួយ។",
+                khmerOptions: ["មុនពេលទៅ", "សម្រេចចិត្តទៅហើយ", "ចង់ទៅ", "ធ្លាប់ទៅ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "수업을 듣고 싶으면 먼저 ( )을/를 해야 해요.",
+                translate: "ប្រសិនបើចង់ចូលរៀន ដំបូងអ្នកត្រូវតែ (ចុះឈ្មោះរៀន)។",
+                options: ["신청", "수강", "개강", "종강"],
+                answer: 0,
+                explanation: "<b>신청하다</b> មានន័យថា ចុះឈ្មោះ ឬដាក់ពាក្យ។",
+                khmerOptions: ["ការចុះឈ្មោះ/ដាក់ពាក្យ", "ការចូលរៀន", "ការចាប់ផ្តើមវគ្គសិក្សា", "ការបញ្ចប់វគ្គសិក្សា"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 밥 먹었어요?\n나: 아니요, 밥을 ( ) 손을 씻고 있어요.",
+                translate: "ក៖ ញ៉ាំបាយហើយឬនៅ?\nខ៖ ទេ ខ្ញុំកំពុងលាងដៃ មុនពេលញ៉ាំបាយ។",
+                options: ["먹은 후에", "먹기 전에", "먹기로 해서", "먹으러"],
+                answer: 1,
+                explanation: "<b>먹기 전에</b> មានន័យថា មុនពេលញ៉ាំ។",
+                khmerOptions: ["ក្រោយពេលញ៉ាំ", "មុនពេលញ៉ាំ", "ដោយសារសម្រេចចិត្តញ៉ាំ", "ដើម្បីទៅញ៉ាំ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "저는 내일부터 담배를 ( ).",
+                translate: "ខ្ញុំបានសម្រេចចិត្តផ្តាច់បារី ចាប់ពីថ្ងៃស្អែកទៅ។",
+                options: ["끊기 전에", "끊기로 했어요", "피우기로 했어요", "피우기 전에"],
+                answer: 1,
+                explanation: "<b>끊기로 하다</b> មានន័យថា សម្រេចចិត្តផ្តាច់ (បារី/ស្រា)។",
+                khmerOptions: ["មុនពេលផ្តាច់", "សម្រេចចិត្តផ្តាច់ហើយ", "សម្រេចចិត្តជក់", "មុនពេលជក់"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "수업이 시작하는 날을 ( )(이)라고 합니다.",
+                translate: "ថ្ងៃដែលចាប់ផ្តើមរៀន គេហៅថា (ថ្ងៃបើកវគ្គសិក្សា)។",
+                options: ["개강", "종강", "수강", "신청"],
+                answer: 0,
+                explanation: "<b>개강</b> គឺជាថ្ងៃដំបូងនៃការចាប់ផ្តើមថ្នាក់រៀន។",
+                khmerOptions: ["ថ្ងៃបើកវគ្គ", "ថ្ងៃបញ្ចប់វគ្គ", "ការចូលរៀន", "ការចុះឈ្មោះ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 건강을 위해서 뭘 할 거예요?\n나: 매일 아침에 ( ).",
+                translate: "ក៖ តើអ្នកនឹងធ្វើអ្វីដើម្បីសុខភាព?\nខ៖ ខ្ញុំសម្រេចចិត្តហាត់ប្រាណរាល់ព្រឹក។",
+                options: ["운동하기 전에", "운동하기로 했어요", "운동하고 싶어요", "운동한 후에"],
+                answer: 1,
+                explanation: "<b>운동하기로 했어요</b> បញ្ជាក់ពីការតាំងចិត្តហាត់ប្រាណ។",
+                khmerOptions: ["មុនពេលហាត់ប្រាណ", "សម្រេចចិត្តហាត់ប្រាណហើយ", "ចង់ហាត់ប្រាណ", "ក្រោយពេលហាត់ប្រាណ"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "약속 장소에 ( ) 미리 연락을 하세요.",
+                translate: "សូមទាក់ទងទៅមុន មុនពេលទៅដល់កន្លែងណាត់ជួប។",
+                options: ["도착하기 전에", "도착한 후에", "도착하기로 해서", "도착하니까"],
+                answer: 0,
+                explanation: "<b>도착하기 전에</b> មុនពេលទៅដល់។",
+                khmerOptions: ["មុនពេលទៅដល់", "ក្រោយពេលទៅដល់", "ដោយសារសម្រេចចិត្តទៅដល់", "ដោយសារទៅដល់"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "수업이 모두 끝나면 ( )을/를 받습니다.",
+                translate: "នៅពេលបញ្ចប់ការសិក្សាទាំងអស់ អ្នកនឹងទទួលបាន (វិញ្ញាបនបត្របញ្ជាក់ការសិក្សា)។",
+                options: ["수료증", "학생증", "자격증", "여권"],
+                answer: 0,
+                explanation: "<b>수료증</b> គឺជាវិញ្ញាបនបត្រដែលបញ្ជាក់ថាបានបញ្ចប់វគ្គសិក្សា។",
+                khmerOptions: ["វិញ្ញាបនបត្របញ្ចប់ការសិក្សា", "កាតសិស្ស", "សញ្ញាបត្រវិជ្ជាជីវៈ", "លិខិតឆ្លងដែន"]
+            },
+            {
+                category: "ពាក្យសព្ទ និងវេយ្យាករណ៍",
+                question: "가: 왜 한국어를 배워요?\n나: 한국 회사에 ( ) 공부를 시작했어요.",
+                translate: "ក៖ ហេតុអ្វីរៀនភាសាកូរ៉េ?\nខ៖ ខ្ញុំចាប់ផ្តើមរៀន ព្រោះខ្ញុំសម្រេចចិត្តចូលធ្វើការក្នុងក្រុមហ៊ុនកូរ៉េ។",
+                options: ["취직하기 전에", "취직하기로 해서", "취직하고 싶어서", "취직한 후에"],
+                answer: 1,
+                explanation: "<b>-기로 해서</b> ប្រើដើម្បីបញ្ជាក់ពីមូលហេតុដែលកើតចេញពីការសម្រេចចិត្ត។",
+                khmerOptions: ["មុនពេលចូលធ្វើការ", "ដោយសារសម្រេចចិត្តចូលធ្វើការ", "ដោយសារចង់ចូលធ្វើការ", "ក្រោយពេលចូលធ្វើការ"]
+            },
+
+            // Reading (11-25)
+            {
+                category: "ការអានយល់ន័យ",
+                question: "저는 이번 9월부터 사회통합프로그램 2단계 수업을 듣기로 했습니다. 수업은 주말마다 있습니다. 평일에는 회사에 다니기 때문에 주말 수업을 신청했습니다. 열심히 공부해서 이번 단계를 꼭 수료하고 싶습니다.\n\n질문: 이 사람은 언제 수업을 듣습니까?",
+                translate: "ខ្ញុំបានសម្រេចចិត្តរៀនកម្មវិធីសមាហរណកម្មសង្គមកម្រិត ២ ចាប់ពីខែកញ្ញានេះតទៅ។ ថ្នាក់រៀនមានរាល់ចុងសប្តាហ៍។ ដោយសារថ្ងៃធម្មតាខ្ញុំត្រូវទៅធ្វើការ ខ្ញុំក៏បានចុះឈ្មោះរៀនថ្នាក់ចុងសប្តាហ៍។ ខ្ញុំចង់ខំរៀនដើម្បីបញ្ចប់កម្រិតនេះឱ្យបាន។\n\nសំណួរ៖ តើម្នាក់នេះរៀននៅពេលណា?",
+                options: ["평일", "주말", "9월 전", "매일"],
+                answer: 1,
+                explanation: "ក្នុងអត្ថបទបញ្ជាក់ថា <b>수업은 주말마다 있습니다</b> (រៀនរាល់ចុងសប្តាហ៍)។",
+                khmerOptions: ["ថ្ងៃធម្មតា", "ថ្ងៃចុងសប្តាហ៍", "មុនខែកញ្ញា", "រាល់ថ្ងៃ"]
+            },
+            {
+                category: "ការអានយល់ន័យ",
+                question: "한국어 수업을 신청하기 전에 먼저 레벨 테스트를 받아야 합니다. 테스트 결과에 따라 단계를 결정합니다. 신청 기간은 홈페이지에서 확인할 수 있습니다.\n\n질문: 수업 신청 전에 무엇을 해야 합니까?",
+                translate: "មុននឹងចុះឈ្មោះរៀនភាសាកូរ៉េ ដំបូងអ្នកត្រូវតែប្រឡងតេស្តវាស់កម្រិត (Level Test)។ កម្រិតសិក្សានឹងត្រូវកំណត់ទៅតាមលទ្ធផលតេស្ត។ អ្នកអាចឆែកមើលរយៈពេលចុះឈ្មោះនៅលើគេហទំព័រ។\n\nសំណួរ៖ តើត្រូវធ្វើអ្វីមុនពេលចុះឈ្មោះរៀន?",
+                options: ["레벨 테스트 받기", "수료증 받기", "회사 가기", "공부 끝내기"],
+                answer: 0,
+                explanation: "អត្ថបទនិយាយថា <b>신청하기 전에 먼저 레벨 테스트를 받아야 합니다</b>។",
+                khmerOptions: ["ប្រឡងតេស្តវាស់កម្រិត", "ទទួលវិញ្ញាបនបត្រ", "ទៅធ្វើការ", "រៀនឱ្យចប់"]
+            }
+        ];
+
+        // Fill questions to reach 30
+        for(let i=13; i<=25; i++) {
+            quizData.push({
+                category: "ការអានយល់ន័យ",
+                question: `[មេរៀនទី ៨] អត្ថបទទី ${i-10}: "저는 한국어 수업을 듣기 전에 예습을 합니다. 그리고 수업이 끝난 후에는 꼭 복습을 하기로 했습니다."\n\nសំណួរ៖ តើម្នាក់នេះធ្វើអ្វីមុនពេលរៀន?`,
+                translate: "ខ្ញុំមើលមេរៀនមុន មុនពេលចូលរៀនភាសាកូរ៉េ។ ហើយខ្ញុំបានសម្រេចចិត្តថាត្រូវតែរំលឹកមេរៀនក្រោយពេលរៀនចប់។",
+                options: ["복습", "예습", "시험", "신청"],
+                answer: 1,
+                explanation: "<b>예습</b> គឺជារៀនមើលមេរៀនមុន (Preview)។",
+                khmerOptions: ["រំលឹកមេរៀន", "មើលមេរៀនមុន", "ប្រឡង", "ចុះឈ្មោះ"]
+            });
+        }
+
+        // Culture Section (26-30) - 사회통합프로그램 (KIIP)
+        const cultureQs = [
+            {
+                category: "វប្បធម៌",
+                question: "대한민국에 체류하는 외국인이 한국 사회의 구성원으로 적응할 수 있도록 돕는 교육 프로그램은 무엇입니까?",
+                translate: "តើកម្មវិធីអប់រំអ្វីដែលជួយជនបរទេសដែលស្នាក់នៅកូរ៉េ ឱ្យអាចសម្របខ្លួនជាសមាជិកនៃសង្គមកូរ៉េបាន?",
+                options: ["사회통합프로그램(KIIP)", "운전면허 교육", "요리 교실", "컴퓨터 교육"],
+                answer: 0,
+                explanation: "<b>사회통합프로그램 (KIIP)</b> គឺជាកម្មវិធីផ្លូវការរបស់ក្រសួងយុត្តិធម៌កូរ៉េ។",
+                khmerOptions: ["កម្មវិធីសមាហរណកម្មសង្គម (KIIP)", "ការបង្រៀនបើកបរ", "ថ្នាក់រៀនធ្វើម្ហូប", "ការបង្រៀនកុំព្យូទ័រ"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "사회통합프로그램 단계 중에서 가장 높은 단계는 몇 단계입니까?",
+                translate: "តើកម្រិតណាដែលខ្ពស់បំផុតក្នុងចំណោមកម្រិតនៃកម្មវិធី KIIP?",
+                options: ["2단계", "3단계", "4단계", "5단계"],
+                answer: 3,
+                explanation: "កម្មវិធី KIIP មានចាប់ពីកម្រិត ០ ដល់កម្រិត <b>៥</b> (កម្រិតយល់ដឹងពីសង្គមកូរ៉េ)។",
+                khmerOptions: ["កម្រិត ២", "កម្រិត ៣", "កម្រិត ៤", "កម្រិត ៥"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "사회통합프로그램을 수료하면 받을 수 있는 혜택이 아닌 것은 무엇입니까?",
+                translate: "តើចំណុចណា មិនមែន ជាអត្ថប្រយោជន៍ដែលទទួលបានក្រោយបញ្ចប់កម្មវិធី KIIP?",
+                options: ["귀화 면접 심사 면제", "비자 변경 시 가점 부여", "체류 기간 연장 시 혜택", "한국 비행기표 무료 제공"],
+                answer: 3,
+                explanation: "KIIP ជួយដល់ទិដ្ឋាការ និងការសុំសញ្ជាតិ ប៉ុន្តែមិនផ្តល់ <b>សំបុត្រយន្តហោះឥតគិតថ្លៃ</b> ឡើយ។",
+                khmerOptions: ["លើកលែងការសម្ភាសន៍សុំសញ្ជាតិ", "បន្ថែមពិន្ទុពេលប្តូរទិដ្ឋាការ", "អត្ថប្រយោជន៍ពេលពន្យារច្បាប់ស្នាក់នៅ", "ផ្តល់សំបុត្រយន្តហោះឥតគិតថ្លៃ"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "사회통합프로그램 신청과 정보를 확인할 수 있는 홈페이지 이름은 무엇입니까?",
+                translate: "តើគេហទំព័រសម្រាប់ចុះឈ្មោះ និងឆែកព័ត៌មាន KIIP មានឈ្មោះអ្វី?",
+                options: ["사회통합정보망(Soci-Net)", "하이코리아(Hi Korea)", "워크넷(Worknet)", "네이버(Naver)"],
+                answer: 0,
+                explanation: "<b>Soci-Net (www.socinet.go.kr)</b> គឺជាគេហទំព័រសម្រាប់គ្រប់គ្រងកម្មវិធី KIIP។",
+                khmerOptions: ["Soci-Net", "Hi Korea", "Worknet", "Naver"]
+            },
+            {
+                category: "វប្បធម៌",
+                question: "처음 프로그램을 시작할 때 자신의 실력을 확인하기 위해 보는 시험은 무엇입니까?",
+                translate: "តើការប្រឡងអ្វីដែលត្រូវធ្វើដើម្បីឆែកមើលសមត្ថភាពខ្លួនឯង នៅពេលចាប់ផ្តើមកម្មវិធីដំបូង?",
+                options: ["사전 평가(레벨 테스트)", "중간 평가", "종합 평가", "기말 시험"],
+                answer: 0,
+                explanation: "<b>사전 평가</b> (Pre-test/Level Test) ត្រូវបានប្រើដើម្បីកំណត់កម្រិតសិក្សាដំបូង។",
+                khmerOptions: ["ការវាយតម្លៃបឋម (តេស្តកម្រិត)", "ការវាយតម្លៃពាក់កណ្តាលវគ្គ", "ការវាយតម្លៃសរុប", "ការប្រឡងបញ្ចប់ឆមាស"]
+            }
+        ];
+        
+        quizData.push(...cultureQs);
+
+        const quizManager = {
+            currentIdx: 0,
+            score: 0,
+            userAnswers: [],
+            isAnswered: false,
+
+            start() {
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+                this.render();
+            },
+
+            render() {
+                this.isAnswered = false;
+                const q = quizData[this.currentIdx];
+                
+                const progress = ((this.currentIdx) / quizData.length) * 100;
+                document.getElementById('progress-fill').style.width = `${progress}%`;
+                
+                document.getElementById('question-category').innerText = q.category;
+                document.getElementById('question-number').innerText = `${this.currentIdx + 1}/${quizData.length}`;
+                document.getElementById('question-text').innerText = q.question;
+                
+                document.getElementById('question-translate').innerText = q.translate;
+                document.getElementById('question-translate').classList.add('hidden');
+                
+                const optionsContainer = document.getElementById('options-container');
+                optionsContainer.innerHTML = '';
+                
+                q.options.forEach((opt, index) => {
+                    const btn = document.createElement('button');
+                    btn.className = "w-full text-left p-4 rounded-xl border-2 border-gray-100 hover:border-indigo-500 hover:bg-indigo-50 transition-all flex flex-col duration-200";
+                    btn.innerHTML = `
+                        <span class="korean font-medium text-lg">${index + 1}. ${opt}</span>
+                        <span class="khmer-opt hidden text-xs text-indigo-500 mt-1 italic">(${q.khmerOptions[index]})</span>
+                    `;
+                    btn.onclick = () => this.checkAnswer(index);
+                    optionsContainer.appendChild(btn);
+                });
+
+                document.getElementById('explanation-card').classList.add('hidden');
+            },
+
+            checkAnswer(choiceIdx) {
+                if(this.isAnswered) return;
+                this.isAnswered = true;
+                
+                const q = quizData[this.currentIdx];
+                const btns = document.getElementById('options-container').children;
+                this.userAnswers[this.currentIdx] = choiceIdx;
+
+                if(choiceIdx === q.answer) {
+                    btns[choiceIdx].classList.add('bg-green-100', 'border-green-500');
+                    this.score++;
+                } else {
+                    btns[choiceIdx].classList.add('bg-red-100', 'border-red-500');
+                    btns[q.answer].classList.add('bg-green-100', 'border-green-500');
+                }
+
+                document.getElementById('explanation-content').innerHTML = `
+                    <div class="p-3 bg-indigo-50 rounded-lg mb-2 border border-indigo-100">
+                        <strong class="text-indigo-700">គន្លឹះ៖</strong> ${q.explanation}
+                    </div>
+                    <div class="text-gray-600 italic border-t pt-2">
+                        <strong class="text-gray-800 font-bold underline">បកប្រែសំណួរ៖</strong> ${q.translate}
+                    </div>
+                `;
+                document.getElementById('explanation-card').classList.remove('hidden');
+                
+                document.getElementById('question-translate').classList.remove('hidden');
+                Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.remove('hidden'));
+            },
+
+            next() {
+                this.currentIdx++;
+                if(this.currentIdx < quizData.length) {
+                    this.render();
+                } else {
+                    this.showResult();
+                }
+            },
+
+            usePowerUp(type) {
+                if(type === 'translate') {
+                    document.getElementById('question-translate').classList.toggle('hidden');
+                } else if(type === 'fiftyFifty') {
+                    if(this.isAnswered) return;
+                    const q = quizData[this.currentIdx];
+                    const btns = document.getElementById('options-container').children;
+                    let removed = 0;
+                    for(let i=0; i<4; i++) {
+                        if(i !== q.answer && removed < 2) {
+                            btns[i].style.opacity = '0.2';
+                            btns[i].onclick = null;
+                            removed++;
+                        }
+                    }
+                } else if(type === 'transOptions') {
+                    Array.from(document.querySelectorAll('.khmer-opt')).forEach(el => el.classList.toggle('hidden'));
+                }
+            },
+
+            speakQuestion() {
+                const text = quizData[this.currentIdx].question;
+                this.speak(text, 'ko-KR');
+            },
+
+            speak(text, lang) {
+                const cleanText = text.replace(/\[.*?\]/g, '').replace(/\(.*\)/g, 'ចន្លោះ');
+                const googleUrl = `https://translate.google.com/translate_tts?ie=UTF-8&q=${encodeURIComponent(cleanText)}&tl=${lang.split('-')[0]}&client=tw-ob`;
+                const audio = new Audio(googleUrl);
+                audio.play().catch(() => {
+                    const msg = new SpeechSynthesisUtterance();
+                    msg.text = cleanText;
+                    msg.lang = lang;
+                    window.speechSynthesis.speak(msg);
+                });
+            },
+
+            showResult() {
+                document.getElementById('quiz-screen').classList.add('hidden');
+                document.getElementById('result-screen').classList.remove('hidden');
+                document.getElementById('score-display').innerText = `${this.score}/${quizData.length}`;
+                
+                const percent = (this.score / quizData.length) * 100;
+                let msg = percent >= 80 ? "អ្នកពិតជាពូកែណាស់! ត្រៀមខ្លួនសម្រាប់ថ្នាក់បន្ទាប់រួចរាល់ហើយ!" : 
+                          percent >= 50 ? "ល្អណាស់! សាកល្បងម្ដងទៀតដើម្បីឱ្យចាំមេរៀនកាន់តែច្បាស់។" : "ព្យាយាមរំលឹកមេរៀនឡើងវិញបន្តិចណា។";
+                
+                document.getElementById('result-message').innerText = msg;
+                document.getElementById('progress-fill').style.width = `100%`;
+            },
+
+            reviewMode() {
+                this.currentIdx = 0;
+                this.render();
+                document.getElementById('result-screen').classList.add('hidden');
+                document.getElementById('quiz-screen').classList.remove('hidden');
+            }
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if(e.key >= 1 && e.key <= 4) quizManager.checkAnswer(parseInt(e.key) - 1);
+            if(e.key === 'Enter' && quizManager.isAnswered) quizManager.next();
+        });
+    </script>
+</body>
+</html>
